@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мы рядом</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: #121218; color: #fff; display: flex; justify-content: center; padding: 16px; }
+    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #1e1e28; border-radius: 20px; padding: 16px; }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #a5a5b8; }
+    .counter { font-size: 28px; font-weight: 700; color: #ff6b8b; }
+    .statuses { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status-btn { background: #2a2a38; border: 1px solid #3a3a4d; color: #fff; padding: 8px 12px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+    .status-btn.active { background: #ff6b8b; border-color: #ff6b8b; font-weight: 600; }
+    canvas { background: #262633; border-radius: 14px; width: 100%; height: 180px; touch-action: none; display: block; }
+    .row { display: flex; gap: 10px; margin-top: 10px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-call { background: #4cd964; color: #000; }
+    .btn-clear { background: #2a2a38; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h2>Мы вместе</h2>
+      <div class="counter" id="days">124 дня ❤️</div>
+      <div style="font-size: 13px; color: #8e8ea0; margin-top: 4px;">Расстояние: ~850 км</div>
+    </div>
+
+    <div class="card">
+      <h2>Мой статус сейчас: <span id="currentStatus" style="color:#fff">Скучаю 🥰</span></h2>
+      <div class="statuses" id="statusList">
+        <button class="status-btn active" onclick="setStatus(this, 'Скучаю 🥰')">Скучаю 🥰</button>
+        <button class="status-btn" onclick="setStatus(this, 'Учусь / Работаю 💻')">Учусь 💻</button>
+        <button class="status-btn" onclick="setStatus(this, 'Ем 🍕')">Ем 🍕</button>
+        <button class="status-btn" onclick="setStatus(this, 'В дороге 🚌')">В дороге 🚌</button>
+        <button class="status-btn" onclick="setStatus(this, 'Сплю 😴')">Сплю 😴</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Записка на экран (нарисуй пальцем)</h2>
+      <canvas id="board"></canvas>
+      <div class="row">
+        <button class="btn btn-clear" onclick="clearBoard()">Очистить</button>
+        <button class="btn btn-call" onclick="startCall()">📹 Видеозвонок</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setStatus(btn, text) {
+      document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('currentStatus').textContent = text;
+      localStorage.setItem('my_status', text);
+    }
+
+    const saved = localStorage.getItem('my_status');
+    if (saved) document.getElementById('currentStatus').textContent = saved;
+
+    const canvas = document.getElementById('board');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    let drawing = false;
+
+    const getPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    };
+
+    const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.strokeStyle = '#ff6b8b';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    const stop = () => { drawing = false; };
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', stop);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', stop);
+
+    function clearBoard() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    function startCall() { alert('Здесь подключим комнату видеозвонка (например, через Jitsi или LiveKit)'); }
+  </script>
+</body>
+</html>
